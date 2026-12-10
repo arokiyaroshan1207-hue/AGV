@@ -1,0 +1,18 @@
+Net_Name,Voltage_Or_Protocol,Connected_Nodes,Protection_And_Notes
+NET_48V_UNSW,+48V DC (40-54.6V),"BAT1.POS, F1.IN, U1.VIN",100A ANL ceramic fuse within 15cm of battery
+NET_48V_SW,+48V DC Switched,"K1.NO_OUT, DRV_L.VIN, DRV_R.VIN, U3.VIN",De-energized instantaneously on NC E-Stop press
+NET_24V_ACT,+24V DC (10A),"U3.VOUT, SOL_LOCK.COIL+, BEACON.V+",10A fuse; 1N5408 flyback across solenoid coil
+NET_12V_COMP,+12V DC (10A),"U1.VOUT, JETSON.DC_IN, LTE_MODEM.VIN",15A fuse + LC Pi filter; stays alive during E-Stop
+NET_5V_LOGIC,+5V DC (5A),"U2.VOUT, ESP32.VIN_5V, LIDAR.5V, HX711.VCC, SONAR_1..4.VCC, LED_RING.5V",5A polyfuse + SMBJ5.0A TVS clamp
+NET_3V3_IO,+3.3V DC,"ESP32.3V3, TJA1051.VIO, BNO085.VCC, PN532.VCC, REED_SW.PU",Onboard LDO; 4.7k I2C pull-ups
+NET_GND_STAR,0V Reference,"BAT1.NEG, BUSBAR_GND, U1..U3.GND, DRV_L/R.GND, JETSON.GND, ESP32.GND",Single star-point ground busbar to prevent ground loops
+NET_CAN_H,CAN 1Mbps Diff,"TJA1051.CANH, DRV_L.CANH, DRV_R.CANH, BMS.CANH",22 AWG twisted shielded pair; 120R term at ends
+NET_CAN_L,CAN 1Mbps Diff,"TJA1051.CANL, DRV_L.CANL, DRV_R.CANL, BMS.CANL",22 AWG twisted shielded pair; 120R term at ends
+NET_I2C_SDA,I2C 400kHz,"ESP32.GPIO8, BNO085.SDA, PN532.SDA",4.7k pull-up to 3.3V
+NET_I2C_SCL,I2C 400kHz,"ESP32.GPIO9, BNO085.SCL, PN532.SCL",4.7k pull-up to 3.3V
+NET_HX711_DOUT,SPI-like 3.3V,"ESP32.GPIO12, HX711.DOUT",Shielded cable to 4x 100kg load-cell combiner
+NET_HX711_SCK,SPI-like 3.3V,"ESP32.GPIO13, HX711.PD_SCK",Shielded cable to 4x 100kg load-cell combiner
+NET_LOCK_PWM,3.3V Logic Gate,"ESP32.GPIO21, R1_100R, IRLZ44N.GATE",10k pull-down ensures fail-safe LOCKED at boot
+NET_DOOR_REED,3.3V Digital,"ESP32.GPIO14, REED_SW.NO",LOW=Closed; HIGH while locked triggers TAMPER_ALERT
+NET_ESTOP_FB,3.3V Opto-Sense,"ESP32.GPIO15, K1.AUX_NC_OPTO",Reports hardware E-Stop state to firmware & IoT
+NET_UART_JETSON,921600 bps Framed,"JETSON.USB_ACM0, ESP32.UART_USB",HMAC-SHA256 signed JSON lines

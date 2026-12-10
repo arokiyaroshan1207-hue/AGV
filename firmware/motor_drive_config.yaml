@@ -1,0 +1,42 @@
+# ODrive Pro / VESC 48V Dual-Motor CAN Configuration for AGV-200 (265 kg GVW)
+bus:
+  protocol: CAN-FD / TWAI 2.0B
+  bitrate_bps: 1000000
+  termination_ohm: 120
+  nodes:
+    left_drive:
+      can_id_cmd: 0x201
+      can_id_status: 0x211
+      direction_sign: 1
+    right_drive:
+      can_id_cmd: 0x202
+      can_id_status: 0x212
+      direction_sign: -1
+
+motor:
+  type: BLDC_HIGH_CURRENT
+  rated_power_w: 800
+  nominal_voltage_v: 48.0
+  pole_pairs: 10
+  gear_ratio: 15.0
+  wheel_diameter_m: 0.200
+  torque_constant_nm_per_a: 0.38
+  current_lim_a: 50.0
+  current_hard_max_a: 65.0
+  temp_limit_c: 85.0
+
+encoder:
+  type: INCREMENTAL_QUADRATURE_ABZ
+  ppr: 1024
+  cpr: 4096
+
+control_loops:
+  mode: CLOSED_LOOP_VELOCITY_RAMPED
+  vel_gain: 0.22
+  vel_integrator_gain: 0.45
+  vel_limit_rpm: 180.0
+  ramp_rate_rpm_per_s: 95.0
+  dc_bus_undervoltage_trip_v: 40.5
+  dc_bus_overvoltage_trip_v: 56.5
+  regen_max_current_a: 15.0
+  watchdog_timeout_ms: 500

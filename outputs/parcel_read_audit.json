@@ -1,0 +1,19 @@
+{
+  "qr_image": "outputs\\sample_parcel_qr.png",
+  "decoded_manifest": {
+    "parcel_id": "PKG-200-A1",
+    "destination_bay": "DOCK-B4",
+    "expected_weight_kg": 200.0,
+    "recipient_nfc_uid": "04A23B91"
+  },
+  "verification": {
+    "valid": true,
+    "parcel_id": "PKG-200-A1",
+    "measured_weight_kg": 199.4,
+    "expected_weight_kg": 200.0,
+    "weight_delta_kg": 0.6,
+    "nfc_authorized": true,
+    "hmac_verified": true,
+    "reason": "QR Manifest + NFC Badge + HX711 Load Weight Verified"
+  }
+}

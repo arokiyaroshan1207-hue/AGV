@@ -5,14 +5,16 @@ rootdir: C:\Users\ROSHAN\.gemini\antigravity\scratch\AGV
 configfile: pyproject.toml
 testpaths: tests
 plugins: anyio-4.15.1
-collecting ... collected 6 items
+collecting ... collected 8 items
 
-tests/test_agv_system.py::test_engineering_calculations_200kg PASSED     [ 16%]
-tests/test_agv_system.py::test_kinematics_inertia_ramp_and_wheels PASSED [ 33%]
-tests/test_agv_system.py::test_astar_avoids_obstacle_and_lidar_detects PASSED [ 50%]
-tests/test_agv_system.py::test_security_hmac_aes_otp_and_replay_protection PASSED [ 66%]
-tests/test_agv_system.py::test_full_mission_simulation_offline PASSED    [ 83%]
-tests/test_agv_system.py::test_fastapi_iot_backend_endpoints PASSED      [100%]
+tests/test_agv_system.py::test_engineering_calculations_200kg PASSED     [ 12%]
+tests/test_agv_system.py::test_kinematics_inertia_ramp_and_wheels PASSED [ 25%]
+tests/test_agv_system.py::test_astar_avoids_obstacle_and_lidar_detects PASSED [ 37%]
+tests/test_agv_system.py::test_security_hmac_aes_otp_and_replay_protection PASSED [ 50%]
+tests/test_agv_system.py::test_full_mission_simulation_offline PASSED    [ 62%]
+tests/test_agv_system.py::test_fastapi_iot_backend_endpoints PASSED      [ 75%]
+tests/test_agv_system.py::test_parcel_read_automation_qr_nfc_and_weight PASSED [ 87%]
+tests/test_agv_system.py::test_websocket_telemetry_and_dashboard_broadcast PASSED [100%]
 
 ============================== warnings summary ===============================
 ..\..\..\..\AppData\Local\Programs\Thonny\Lib\site-packages\fastapi\testclient.py:1
@@ -20,4 +22,4 @@ tests/test_agv_system.py::test_fastapi_iot_backend_endpoints PASSED      [100%]
     from starlette.testclient import TestClient as TestClient  # noqa
 
 -- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
-======================== 6 passed, 1 warning in 1.35s =========================
+======================== 8 passed, 1 warning in 1.83s =========================

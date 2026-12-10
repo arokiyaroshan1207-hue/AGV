@@ -175,6 +175,7 @@ def build_system_architecture(out_path: Path) -> None:
 
     fig.tight_layout(pad=0.3)
     fig.savefig(out_path, dpi=180, facecolor=fig.get_facecolor())
+    fig.savefig(out_path.with_suffix(".svg"), facecolor=fig.get_facecolor())
     plt.close(fig)
 
 
@@ -263,6 +264,7 @@ def build_circuit_schematic(out_path: Path) -> None:
 
     fig.tight_layout(pad=0.3)
     fig.savefig(out_path, dpi=180, facecolor=fig.get_facecolor())
+    fig.savefig(out_path.with_suffix(".svg"), facecolor=fig.get_facecolor())
     plt.close(fig)
 
 
@@ -349,6 +351,78 @@ def build_wiring_diagram(out_path: Path) -> None:
 
     fig.tight_layout(pad=0.3)
     fig.savefig(out_path, dpi=180, facecolor=fig.get_facecolor())
+    fig.savefig(out_path.with_suffix(".svg"), facecolor=fig.get_facecolor())
+    plt.close(fig)
+
+
+def build_security_state_diagram(out_path: Path) -> None:
+    fig, ax = plt.subplots(figsize=(18, 10), dpi=180)
+    fig.patch.set_facecolor("#0b1120")
+    ax.set_facecolor("#0b1120")
+    ax.set_xlim(0, 1)
+    ax.set_ylim(0, 1)
+    ax.axis("off")
+
+    ax.text(0.5, 0.968, "AGV-200 MISSION STATE MACHINE, READ AUTOMATION & SECURITY FLOW",
+            ha="center", va="center", color="#f8fafc", fontsize=15, fontweight="bold")
+    ax.text(0.5, 0.938, "Deterministic Safety Interlocks | QR + NFC + HX711 Parcel Verification | HMAC-SHA256 & AES-256-GCM IoT Pipeline",
+            ha="center", va="center", color="#94a3b8", fontsize=10)
+
+    # Top: Mission & Safety State Machine
+    p_top = FancyBboxPatch((0.03, 0.45), 0.94, 0.45, boxstyle="round,pad=0.004,rounding_size=0.012",
+                           facecolor="#0f172a", edgecolor="#38bdf8", lw=1.5, ls="--", zorder=1)
+    ax.add_patch(p_top)
+    ax.text(0.045, 0.885, "PART A: DETERMINISTIC SAFETY & DELIVERY STATE MACHINE (ESP32-S3 + ONBOARD AGENT)",
+            color="#38bdf8", fontsize=9.5, fontweight="bold", va="top")
+
+    _box(ax, 0.05, 0.67, 0.16, 0.14, "1. IDLE / LOADING",
+         "QR Manifest Scan\nHX711 Weight Verify\nSolenoid LOCKED", fc="#172554", ec="#38bdf8")
+    _box(ax, 0.27, 0.67, 0.17, 0.14, "2. NAVIGATING",
+         "A* + LiDAR Avoidance\n200kg Inertia Ramp\n10Hz Signed Telemetry", fc="#052e16", ec="#22c55e")
+    _box(ax, 0.50, 0.67, 0.17, 0.14, "3. ARRIVED_LOCKED",
+         "At Destination Dock\nMotors Zero-Held\nAwaiting NFC or OTP", fc="#1e1b4b", ec="#818cf8")
+    _box(ax, 0.74, 0.67, 0.19, 0.14, "4. UNLOCKED_DELIVERY",
+         "NFC/OTP Verified\n24V Solenoid OPEN\nWeight 200 -> 0 kg", fc="#064e3b", ec="#34d399")
+
+    _arrow(ax, 0.21, 0.74, 0.27, 0.74, "#38bdf8", "Dispatch", ly=0.765)
+    _arrow(ax, 0.44, 0.74, 0.50, 0.74, "#22c55e", "Goal <0.35m", ly=0.765)
+    _arrow(ax, 0.67, 0.74, 0.74, 0.74, "#34d399", "Auth OK", ly=0.765)
+
+    # Fault & Hold States
+    _box(ax, 0.27, 0.48, 0.17, 0.12, "OBSTACLE_HOLD",
+         "Sonar <0.55m / LiDAR\nImmediate CAN Brake\nAuto-Resume on Clear", fc="#451a03", ec="#f59e0b")
+    _box(ax, 0.50, 0.48, 0.17, 0.12, "ESTOP_FAULT",
+         "NC E-Stop Pressed\n48V Contactor OPEN\nManual Reset Required", fc="#450a0a", ec="#ef4444")
+    _box(ax, 0.74, 0.48, 0.19, 0.12, "TAMPER_ALERT",
+         "Reed Open While Locked\nMotors Halted + Siren\nHigh-Priority IoT Alert", fc="#4a044e", ec="#e879f9")
+
+    _arrow(ax, 0.355, 0.67, 0.355, 0.60, "#f59e0b", "Obj <0.55m", style="<->")
+    _arrow(ax, 0.44, 0.69, 0.52, 0.60, "#ef4444", "E-Stop / Timeout", ly=0.635)
+    _arrow(ax, 0.585, 0.67, 0.75, 0.60, "#e879f9", "Forced Hatch", ly=0.635)
+
+    # Bottom: Read Automation & Cryptographic Pipeline
+    p_bot = FancyBboxPatch((0.03, 0.04), 0.94, 0.36, boxstyle="round,pad=0.004,rounding_size=0.012",
+                           facecolor="#0f172a", edgecolor="#a855f7", lw=1.5, ls="--", zorder=1)
+    ax.add_patch(p_bot)
+    ax.text(0.045, 0.385, "PART B: SECURE READ AUTOMATION & CRYPTOGRAPHIC IoT PIPELINE",
+            color="#c084fc", fontsize=9.5, fontweight="bold", va="top")
+
+    _box(ax, 0.05, 0.10, 0.19, 0.22, "Step 1: Manifest Read",
+         "OpenCV QR Scanner\n+ PN532 NFC UID\n+ HX711 Mass Check\n(+/- 2.5 kg tolerance)", fc="#2e1065", ec="#c084fc")
+    _box(ax, 0.29, 0.10, 0.20, 0.22, "Step 2: Crypto Sign",
+         "AES-256-GCM Encrypt\nMonotonic Nonce\nHMAC-SHA256 Digest\n{nonce, payload, hmac}", fc="#172554", ec="#38bdf8")
+    _box(ax, 0.54, 0.10, 0.19, 0.22, "Step 3: IoT Verify",
+         "FastAPI /ws/agv\nConstant-Time HMAC\nReplay Guard Check\nJSONL Audit Persist", fc="#052e16", ec="#22c55e")
+    _box(ax, 0.78, 0.10, 0.16, 0.22, "Step 4: Live Twin",
+         "WSS /ws/dashboard\n3D Digital Twin\nOTP Dispatch API\nLive Telemetry Charts", fc="#431407", ec="#fb923c")
+
+    _arrow(ax, 0.24, 0.21, 0.29, 0.21, "#c084fc", "Verified")
+    _arrow(ax, 0.49, 0.21, 0.54, 0.21, "#38bdf8", "WSS TLS")
+    _arrow(ax, 0.73, 0.21, 0.78, 0.21, "#22c55e", "Broadcast")
+
+    fig.tight_layout(pad=0.3)
+    fig.savefig(out_path, dpi=180, facecolor=fig.get_facecolor())
+    fig.savefig(out_path.with_suffix(".svg"), facecolor=fig.get_facecolor())
     plt.close(fig)
 
 
@@ -359,7 +433,8 @@ def main() -> None:
     build_system_architecture(diag_dir / "system_architecture.png")
     build_circuit_schematic(diag_dir / "circuit_schematic.png")
     build_wiring_diagram(diag_dir / "wiring_diagram.png")
-    print("Regenerated clean orthogonal diagrams:", sorted(p.name for p in diag_dir.glob("*.png")))
+    build_security_state_diagram(diag_dir / "security_and_state_flow.png")
+    print("Regenerated PNG & SVG diagrams:", sorted(p.name for p in diag_dir.iterdir()))
 
 
 if __name__ == "__main__":

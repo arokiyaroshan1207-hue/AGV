@@ -1,0 +1,59 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "AGV200SignedTelemetryEnvelope",
+  "type": "object",
+  "required": ["nonce", "payload", "hmac"],
+  "properties": {
+    "nonce": { "type": "integer", "minimum": 1 },
+    "hmac": { "type": "string", "pattern": "^[a-f0-9]{64}$" },
+    "payload": {
+      "type": "object",
+      "required": ["robot_id", "state", "pose", "velocity", "payload_kg", "battery", "security"],
+      "properties": {
+        "step": { "type": "integer" },
+        "timestamp": { "type": "number" },
+        "robot_id": { "type": "string" },
+        "state": {
+          "type": "string",
+          "enum": ["IDLE", "NAVIGATING", "OBSTACLE_HOLD", "ARRIVED_LOCKED", "UNLOCKED_DELIVERY", "ESTOP_FAULT", "TAMPER_ALERT"]
+        },
+        "pose": {
+          "type": "object",
+          "required": ["x", "y", "theta"],
+          "properties": {
+            "x": { "type": "number" },
+            "y": { "type": "number" },
+            "theta": { "type": "number" }
+          }
+        },
+        "velocity": {
+          "type": "object",
+          "required": ["linear_mps", "angular_rps"],
+          "properties": {
+            "linear_mps": { "type": "number" },
+            "angular_rps": { "type": "number" }
+          }
+        },
+        "payload_kg": { "type": "number", "minimum": 0, "maximum": 400 },
+        "battery": {
+          "type": "object",
+          "required": ["voltage_v", "soc_pct", "current_a"],
+          "properties": {
+            "voltage_v": { "type": "number" },
+            "soc_pct": { "type": "number" },
+            "current_a": { "type": "number" }
+          }
+        },
+        "security": {
+          "type": "object",
+          "required": ["locked", "estop", "tamper"],
+          "properties": {
+            "locked": { "type": "boolean" },
+            "estop": { "type": "boolean" },
+            "tamper": { "type": "boolean" }
+          }
+        }
+      }
+    }
+  }
+}

@@ -2,13 +2,15 @@
 
 from __future__ import annotations
 
+from pathlib import Path
 from fastapi.testclient import TestClient
 
-from backend.server import app
+from backend.server import app, security_engine
 from hardware.calculations import AGVDesignParams, compute_agv_metrics
 from onboard.agv_agent import AGV200Agent
 from onboard.kinematics import DifferentialKinematics, Pose2D
 from onboard.navigation import ObstacleCircle, WarehouseNavigator
+from onboard.parcel_reader import ParcelManifest, ParcelReadAutomation
 from onboard.security import AGVSecurityEngine
 
 
@@ -101,3 +103,49 @@ def test_fastapi_iot_backend_endpoints() -> None:
     estop_res = client.post("/api/command", json={"action": "estop"})
     assert estop_res.status_code == 200
     assert estop_res.json()["state"] == "ESTOP_FAULT"
+
+
+def test_parcel_read_automation_qr_nfc_and_weight(tmp_path: Path) -> None:
+    reader = ParcelReadAutomation()
+    manifest = ParcelManifest("PKG-200-A1", "DOCK-B4", 200.0, "04A23B91")
+    qr_file = tmp_path / "parcel.png"
+    reader.create_signed_qr(manifest, qr_file)
+    decoded = reader.decode_qr_image(qr_file)
+
+    ok = reader.verify_parcel_load(decoded, measured_weight_kg=199.2, scanned_nfc_uid="04A23B91")
+    assert ok.valid is True
+    assert ok.hmac_verified is True
+
+    bad_weight = reader.verify_parcel_load(decoded, measured_weight_kg=185.0, scanned_nfc_uid="04A23B91")
+    assert bad_weight.valid is False
+
+    bad_nfc = reader.verify_parcel_load(decoded, measured_weight_kg=200.0, scanned_nfc_uid="DEADBEEF")
+    assert bad_nfc.valid is False
+
+
+def test_websocket_telemetry_and_dashboard_broadcast() -> None:
+    client = TestClient(app)
+    with client.websocket_connect("/ws/dashboard") as dash_ws:
+        initial = dash_ws.receive_json()
+        assert initial["robot_id"] == "AGV-200-01"
+
+        with client.websocket_connect("/ws/agv") as agv_ws:
+            payload = {
+                "step": 42,
+                "robot_id": "AGV-200-01",
+                "state": "NAVIGATING",
+                "pose": {"x": 2.5, "y": 0.4, "theta": 0.1},
+                "velocity": {"linear_mps": 1.25, "angular_rps": 0.05},
+                "payload_kg": 200.0,
+                "battery": {"voltage_v": 51.1, "soc_pct": 95.5, "current_a": 9.8},
+                "security": {"locked": True, "estop": False, "tamper": False},
+            }
+            env = security_engine.sign_envelope(payload, nonce=9999999999999)
+            agv_ws.send_json(env)
+            ack = agv_ws.receive_json()
+            assert ack["ack"] is True
+
+        pushed = dash_ws.receive_json()
+        assert pushed["step"] == 42
+        assert pushed["hmac_verified"] is True
+        assert pushed["payload_kg"] == 200.0

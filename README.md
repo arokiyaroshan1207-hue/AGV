@@ -41,20 +41,26 @@ A complete engineering, hardware, 3D CAD, embedded firmware, autonomous navigati
 ### 3. Physical Wiring Harness & Connector Pinout
 ![Wiring Diagram](diagrams/wiring_diagram.png)
 
-Detailed documentation:
+### 4. Mission State Machine, Read Automation & Security Flow
+![Security & State Flow](diagrams/security_and_state_flow.png)
+
+Detailed documentation & schemas:
 - [docs/architecture.md](docs/architecture.md)
-- [docs/circuit_and_wiring.md](docs/circuit_and_wiring.md) & [hardware/wiring_harness.csv](hardware/wiring_harness.csv)
-- [docs/hardware_bom.md](docs/hardware_bom.md) & [hardware/bom.csv](hardware/bom.csv)
+- [docs/circuit_and_wiring.md](docs/circuit_and_wiring.md) | [hardware/wiring_harness.csv](hardware/wiring_harness.csv) | [hardware/agv_netlist.csv](hardware/agv_netlist.csv)
+- [docs/hardware_bom.md](docs/hardware_bom.md) | [hardware/bom.csv](hardware/bom.csv) | [firmware/motor_drive_config.yaml](firmware/motor_drive_config.yaml)
+- [docs/api_and_telemetry_schema.md](docs/api_and_telemetry_schema.md) | [hardware/telemetry_schema.json](hardware/telemetry_schema.json)
+- [docs/commissioning_and_safety.md](docs/commissioning_and_safety.md)
 
 ---
 
-## Verified Simulation & Engineering Outputs
+## Verified Simulation, Read Automation & Engineering Outputs
 
 ![Mission Telemetry Plots](outputs/mission_telemetry_plots.png)
 
 - **Engineering Calculations**: [outputs/engineering_calculations.txt](outputs/engineering_calculations.txt) | [outputs/engineering_calculations.json](outputs/engineering_calculations.json)
 - **Signed Mission Telemetry Log**: [outputs/mission_telemetry_sample.jsonl](outputs/mission_telemetry_sample.jsonl) | [outputs/mission_summary.json](outputs/mission_summary.json)
-- **Automated Test Results**: [outputs/test_results.txt](outputs/test_results.txt)
+- **Parcel Read Automation (QR + NFC + Load Cell)**: [outputs/sample_parcel_qr.png](outputs/sample_parcel_qr.png) | [outputs/parcel_read_audit.json](outputs/parcel_read_audit.json)
+- **Automated Test Results**: [outputs/test_results.txt](outputs/test_results.txt) | CI: [.github/workflows/ci.yml](.github/workflows/ci.yml)
 
 ---
 
@@ -97,6 +103,7 @@ python hardware/generate_diagrams.py
 python cad/generate_cad.py
 python simulation/render_3d_video.py
 python -m simulation.generate_outputs
+python -m onboard.parcel_reader
 ```
 
 ### 4. Run Verification Tests
