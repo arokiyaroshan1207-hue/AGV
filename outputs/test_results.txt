@@ -22,4 +22,4 @@ tests/test_agv_system.py::test_websocket_telemetry_and_dashboard_broadcast PASSE
     from starlette.testclient import TestClient as TestClient  # noqa
 
 -- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
-======================== 8 passed, 1 warning in 1.83s =========================
+======================== 8 passed, 1 warning in 3.41s =========================

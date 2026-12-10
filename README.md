@@ -90,11 +90,13 @@ AGV/
 pip install -r requirements.txt
 ```
 
-### 2. Run Live IoT Server & Dashboard
+### 2. Live Website Dashboard (GitHub Pages + Local FastAPI Server)
+- **Live Hosted Dashboard**: `https://arokiyaroshan1207-hue.github.io/AGV/` (deployed automatically via [.github/workflows/pages.yml](.github/workflows/pages.yml); runs the interactive 3D Digital Twin, 360° LiDAR scan, charts, and OTP cargo lock directly in the browser)
+- **Run with Live FastAPI WebSocket Backend**:
 ```bash
 uvicorn backend.server:app --host 0.0.0.0 --port 8000
 ```
-Open `http://localhost:8000` in your browser and click **Start Live Mission Sim** to watch the 3D Digital Twin, 360° LiDAR scan, telemetry charts, and OTP cargo unlock live.
+Open `http://localhost:8000` in your browser and click **Start Live Mission Sim** to stream live HMAC-verified WebSocket telemetry.
 
 ### 3. Regenerate Calculations, Diagrams, CAD, Video & Outputs
 ```bash

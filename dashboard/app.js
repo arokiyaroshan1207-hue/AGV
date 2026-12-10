@@ -1,4 +1,10 @@
 // AGV-200 Live IoT Dashboard: Interactive 3D Digital Twin + 2D LiDAR + Real-time Charts
+// Supports BOTH live FastAPI WebSocket streaming AND standalone client-side simulation (GitHub Pages).
+
+let backendAvailable = false;
+let standaloneSimTimer = null;
+let standaloneOtps = {};
+const AUTHORIZED_NFC = new Set(["04A23B91", "5A8F12C4"]);
 
 let currentTelem = {
   state: "IDLE",
@@ -23,20 +29,54 @@ let dragging = false;
 let lastMouse = { x: 0, y: 0 };
 let wheelAngle = 0;
 
-// WebSocket live connection
+function pushHistory(telem) {
+  speedHist.push(telem.velocity?.linear_mps || 0);
+  currentHist.push(telem.battery?.current_a || 0);
+  if (speedHist.length > 90) speedHist.shift();
+  if (currentHist.length > 90) currentHist.shift();
+}
+
+async function initTransport() {
+  const modeBadge = document.getElementById("mode-badge");
+  if (location.protocol === "file:") {
+    enableStandaloneMode();
+    return;
+  }
+  try {
+    const res = await fetch("./api/health", { cache: "no-store" });
+    if (res.ok) {
+      backendAvailable = true;
+      modeBadge.textContent = "LIVE FASTAPI WSS";
+      connectWS();
+      return;
+    }
+  } catch (_) {
+    // Fall back to standalone interactive simulator on static hosts (e.g. GitHub Pages)
+  }
+  enableStandaloneMode();
+}
+
+function enableStandaloneMode() {
+  backendAvailable = false;
+  const modeBadge = document.getElementById("mode-badge");
+  modeBadge.textContent = "LIVE BROWSER TWIN";
+  logAudit("Standalone Digital Twin ready (no Python backend required)");
+  // Auto-start a smooth demo run so visitors immediately see live motion
+  startStandaloneSim();
+}
+
 function connectWS() {
   const proto = location.protocol === "https:" ? "wss:" : "ws:";
   const ws = new WebSocket(`${proto}//${location.host}/ws/dashboard`);
-  ws.onopen = () => logAudit("WS connected to IoT server");
+  ws.onopen = () => logAudit("WebSocket connected to AGV-200 IoT backend");
   ws.onmessage = (evt) => {
     currentTelem = JSON.parse(evt.data);
-    speedHist.push(currentTelem.velocity?.linear_mps || 0);
-    currentHist.push(currentTelem.battery?.current_a || 0);
-    if (speedHist.length > 90) speedHist.shift();
-    if (currentHist.length > 90) currentHist.shift();
+    pushHistory(currentTelem);
     updateKPIs();
   };
-  ws.onclose = () => setTimeout(connectWS, 2000);
+  ws.onclose = () => {
+    if (backendAvailable) setTimeout(connectWS, 2000);
+  };
 }
 
 function logAudit(msg) {
@@ -80,16 +120,94 @@ function updateKPIs() {
   }
 }
 
+function startStandaloneSim() {
+  if (standaloneSimTimer) clearInterval(standaloneSimTimer);
+  let tick = 0;
+  const maxTicks = 85;
+  currentTelem.security = { locked: true, estop: false, tamper: false };
+  currentTelem.payload_kg = 200.0;
+  logAudit("Started 200 kg autonomous delivery simulation");
+
+  standaloneSimTimer = setInterval(() => {
+    if (currentTelem.security.estop) return;
+    tick += 1;
+    const u = Math.min(1.0, tick / maxTicks);
+    const x = 10.0 * u;
+    const y = 1.45 * Math.exp(-Math.pow((x - 4.0) / 1.5, 2));
+    const dy = y * (-2.0 * (x - 4.0) / 2.25);
+    const theta = Math.atan2(dy, 1.0);
+    const speed = u < 0.1 ? 1.35 * (u / 0.1) : (u > 0.9 ? 1.35 * ((1 - u) / 0.1) : 1.35);
+    const rpm = (speed / (2 * Math.PI * 0.1)) * 60;
+    const curr = 1.6 + speed * 6.8;
+    const soc = Math.max(80, 96.0 - u * 0.12);
+
+    // Simulated 360-deg LiDAR beams hitting obstacle at (4.0, 0.1)
+    const scan = Array.from({ length: 36 }, (_, i) => {
+      const ang = theta + (i / 36) * Math.PI * 2;
+      const dx = Math.cos(ang), dyL = Math.sin(ang);
+      const ocx = 4.0 - x, ocy = 0.1 - y;
+      const proj = ocx * dx + ocy * dyL;
+      if (proj > 0) {
+        const perp = Math.abs(ocx * dyL - ocy * dx);
+        if (perp < 0.65) return Math.max(0.75, +(proj - 0.55).toFixed(2));
+      }
+      return 5.5;
+    });
+
+    currentTelem = {
+      ...currentTelem,
+      state: u >= 1.0 ? "ARRIVED_LOCKED" : "NAVIGATING",
+      pose: { x, y, theta },
+      velocity: { linear_mps: u >= 1.0 ? 0 : speed, angular_rps: dy * 0.3 },
+      wheels: { left_rpm: u >= 1.0 ? 0 : rpm, right_rpm: u >= 1.0 ? 0 : rpm },
+      battery: { voltage_v: +(46.0 + 5.6 * (soc / 100)).toFixed(2), soc_pct: +soc.toFixed(2), current_a: +curr.toFixed(2) },
+      motor_temp_c: +(34.5 + u * 2.2).toFixed(1),
+      lidar_min_m: Math.min(...scan),
+      lidar_scan: scan,
+      gps: { lat: +(12.9716 + y * 9e-6).toFixed(6), lon: +(77.5946 + x * 9e-6).toFixed(6) }
+    };
+    pushHistory(currentTelem);
+    updateKPIs();
+
+    if (tick >= maxTicks) {
+      clearInterval(standaloneSimTimer);
+      standaloneSimTimer = null;
+      logAudit("Arrived at dock DOCK-B4 — awaiting NFC or OTP unlock");
+    }
+  }, 160);
+}
+
 async function startMissionSim() {
-  await fetch("/api/sim/start", { method: "POST" });
+  if (!backendAvailable) {
+    startStandaloneSim();
+    return;
+  }
+  await fetch("./api/sim/start", { method: "POST" });
   logAudit("Started 200 kg autonomous delivery mission simulation");
 }
 
 async function sendCmd(action) {
-  const res = await fetch("/api/command", {
+  const parcelId = document.getElementById("parcel-id").value;
+  if (!backendAvailable) {
+    if (action === "estop") {
+      currentTelem.security.estop = true;
+      currentTelem.state = "ESTOP_FAULT";
+      currentTelem.velocity = { linear_mps: 0, angular_rps: 0 };
+    } else if (action === "reset_estop") {
+      currentTelem.security.estop = false;
+      currentTelem.state = "IDLE";
+    } else if (action === "lock") {
+      currentTelem.security.locked = true;
+      currentTelem.state = "IDLE";
+    }
+    updateKPIs();
+    logAudit(`Command '${action}' -> ${currentTelem.state}`);
+    return;
+  }
+  const res = await fetch("./api/command", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ action, parcel_id: document.getElementById("parcel-id").value })
+    body: JSON.stringify({ action, parcel_id: parcelId })
   });
   const data = await res.json();
   logAudit(`Command '${action}' -> ${data.state}`);
@@ -97,26 +215,48 @@ async function sendCmd(action) {
 
 async function issueOtp() {
   const parcel = document.getElementById("parcel-id").value;
-  const res = await fetch("/api/security/otp", {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ parcel_id: parcel })
-  });
-  const data = await res.json();
+  let otp = "";
+  if (!backendAvailable) {
+    otp = String(Math.floor(100000 + Math.random() * 900000));
+    standaloneOtps[parcel] = otp;
+  } else {
+    const res = await fetch("./api/security/otp", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ parcel_id: parcel })
+    });
+    const data = await res.json();
+    otp = data.otp;
+  }
   const banner = document.getElementById("otp-banner");
-  banner.textContent = `Issued OTP for ${data.parcel_id}: ${data.otp}`;
+  banner.textContent = `Issued OTP for ${parcel}: ${otp}`;
   banner.classList.remove("hidden");
-  document.getElementById("unlock-token").value = data.otp;
-  logAudit(`Issued one-time unlock OTP for ${data.parcel_id}`);
+  document.getElementById("unlock-token").value = otp;
+  logAudit(`Issued one-time unlock OTP for ${parcel}`);
 }
 
 async function unlockBay() {
   const parcel = document.getElementById("parcel-id").value;
   const tok = document.getElementById("unlock-token").value.trim();
+  if (!backendAvailable) {
+    const otpOk = standaloneOtps[parcel] && standaloneOtps[parcel] === tok;
+    const nfcOk = AUTHORIZED_NFC.has(tok.toUpperCase());
+    if (otpOk || nfcOk) {
+      delete standaloneOtps[parcel];
+      currentTelem.security.locked = false;
+      currentTelem.state = "UNLOCKED_DELIVERY";
+      currentTelem.payload_kg = 0.0;
+      updateKPIs();
+      logAudit(`Unlocked cargo bay for ${parcel} (${nfcOk ? "NFC" : "OTP"})`);
+    } else {
+      logAudit("UNLOCK DENIED: Invalid OTP or unauthorized NFC UID");
+    }
+    return;
+  }
   const body = tok.length === 6 && /^\d+$/.test(tok)
     ? { action: "unlock", parcel_id: parcel, otp: tok }
     : { action: "unlock", parcel_id: parcel, nfc_uid: tok };
-  const res = await fetch("/api/command", {
+  const res = await fetch("./api/command", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(body)
@@ -182,7 +322,6 @@ function render3DTwin() {
     }
   };
 
-  // Grid floor
   ctx.strokeStyle = "#162238";
   for (let g = -1.2; g <= 1.21; g += 0.3) {
     const a = proj(g, -1.2, 0), b = proj(g, 1.2, 0);
@@ -191,7 +330,6 @@ function render3DTwin() {
     ctx.beginPath(); ctx.moveTo(d[0], d[1]); ctx.lineTo(e[0], e[1]); ctx.stroke();
   }
 
-  // Chassis, Wheels, LEDs, Cargo Bay, Sensor Arch
   drawBox(0, 0, 0.17, 1.10, 0.75, 0.18, "#334155", "#64748b");
   drawBox(0, 0.38, 0.17, 0.76, 0.02, 0.025, ledCol, ledCol);
   drawBox(0, -0.38, 0.17, 0.76, 0.02, 0.025, ledCol, ledCol);
@@ -209,22 +347,19 @@ function render3DTwin() {
   ctx.fillText(`3D DIGITAL TWIN | Yaw=${(currentTelem.pose?.theta || 0).toFixed(2)} rad | WheelPhase=${(wheelAngle % 6.28).toFixed(1)}`, 12, 20);
 }
 
-// 2D LiDAR Polar + Planned Waypoint Map
 function renderLidar2D() {
   const c = document.getElementById("lidar2d");
   const ctx = c.getContext("2d");
   const w = c.width, h = c.height;
   ctx.clearRect(0, 0, w, h);
   const cx = w / 2, cy = h / 2;
-  const scale = 28; // px per meter
+  const scale = 28;
 
-  // Concentric LiDAR range rings
   ctx.strokeStyle = "#1e293b";
   for (const r of [1, 2, 3, 4, 5]) {
     ctx.beginPath(); ctx.arc(cx, cy, r * scale, 0, Math.PI * 2); ctx.stroke();
   }
 
-  // Draw LiDAR rays
   const scan = currentTelem.lidar_scan || Array(36).fill(4.5);
   scan.forEach((dist, idx) => {
     const ang = (idx / scan.length) * Math.PI * 2;
@@ -236,7 +371,6 @@ function renderLidar2D() {
     ctx.fillRect(rx - 2, ry - 2, 4, 4);
   });
 
-  // AGV center marker
   ctx.fillStyle = "#22c55e";
   ctx.fillRect(cx - 8, cy - 6, 16, 12);
   ctx.fillStyle = "#94a3b8";
@@ -278,7 +412,6 @@ function renderChart() {
   ctx.fillText("— Bus Current (0-20 A)", 200, 18);
 }
 
-// Mouse drag orbit for 3D Digital Twin
 const twinCanvas = document.getElementById("twin3d");
 twinCanvas.addEventListener("mousedown", (e) => { dragging = true; lastMouse = { x: e.clientX, y: e.clientY }; });
 window.addEventListener("mouseup", () => { dragging = false; });
@@ -296,5 +429,5 @@ function animate() {
   requestAnimationFrame(animate);
 }
 
-connectWS();
+initTransport();
 animate();

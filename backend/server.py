@@ -210,3 +210,13 @@ if DASHBOARD_DIR.exists():
 @app.get("/")
 def serve_dashboard() -> FileResponse:
     return FileResponse(str(DASHBOARD_DIR / "index.html"))
+
+
+@app.get("/styles.css")
+def serve_styles() -> FileResponse:
+    return FileResponse(str(DASHBOARD_DIR / "styles.css"))
+
+
+@app.get("/app.js")
+def serve_app_js() -> FileResponse:
+    return FileResponse(str(DASHBOARD_DIR / "app.js"))

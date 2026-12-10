@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>AGV-200 Secure Autonomous Delivery Command Center</title>
-  <link rel="stylesheet" href="/static/styles.css" />
+  <link rel="stylesheet" href="./styles.css" />
 </head>
 <body>
   <header class="topbar">
@@ -16,6 +16,7 @@
       </div>
     </div>
     <div class="top-actions">
+      <span class="badge" id="mode-badge">CONNECTING...</span>
       <span class="badge" id="state-badge">IDLE</span>
       <span class="badge badge-crypto" id="hmac-badge">HMAC VERIFIED</span>
       <button class="btn btn-primary" onclick="startMissionSim()">Start Live Mission Sim</button>
@@ -101,6 +102,6 @@
     </section>
   </main>
 
-  <script src="/static/app.js"></script>
+  <script src="./app.js"></script>
 </body>
 </html>
