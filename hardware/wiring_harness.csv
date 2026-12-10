@@ -1,0 +1,25 @@
+Wire_ID,From_Component,From_Pin,To_Component,To_Pin,Signal_Type,Gauge_AWG,Connector,Protection_Notes
+W-01,48V 60Ah Battery (+),B+,Main 100A ANL Fuse,IN,Power_48V_Main,6 AWG,XT90-S Anti-Spark,100A ANL ceramic fuse within 15cm of battery terminal
+W-02,Main 100A ANL Fuse,OUT,E-Stop Contactor,COM_IN,Power_48V_Switched,6 AWG,M8 Ring Lug,Switched via NC E-Stop mushroom button coil loop
+W-03,E-Stop Contactor,NO_OUT,48V Distribution Busbar,BUS_48V+,Power_48V_Motors,6 AWG,M8 Ring Lug,De-energizes motors immediately on E-Stop press
+W-04,48V Distribution Busbar,OUT_1,Left BLDC Motor Driver,V_IN+,Power_48V,10 AWG,XT60 / Anderson 50A,50A inline midi fuse per motor controller
+W-05,48V Distribution Busbar,OUT_2,Right BLDC Motor Driver,V_IN+,Power_48V,10 AWG,XT60 / Anderson 50A,50A inline midi fuse per motor controller
+W-06,Left BLDC Motor Driver,U/V/W,Left 800W BLDC Motor,Phase A/B/C,3-Phase Motor,10 AWG,MT60 / Bullet 4mm,Keep phase leads twisted and away from encoder lines
+W-07,Right BLDC Motor Driver,U/V/W,Right 800W BLDC Motor,Phase A/B/C,3-Phase Motor,10 AWG,MT60 / Bullet 4mm,Keep phase leads twisted and away from encoder lines
+W-08,Battery 48V Bus (Pre-E-Stop),AUX+,48V-to-12V 10A Buck,IN+,Power_48V_Aux,14 AWG,Molex Mini-Fit Jr,15A fuse; keeps compute/telemetry alive during E-stop
+W-09,Battery 48V Bus (Post-E-Stop),AUX_SW+,48V-to-24V 10A Buck,IN+,Power_48V_Aux,14 AWG,Molex Mini-Fit Jr,10A fuse; powers 24V solenoid lock & warning beacon
+W-10,48V-to-12V 10A Buck,OUT+,Jetson Orin Nano,DC_Barrel_12V,Power_12V,16 AWG,5.5x2.5mm Locking DC,Common ground bonded to star ground busbar
+W-11,12V-to-5V 5A Buck,OUT+,ESP32-S3 + Sensors 5V Rail,VIN_5V,Power_5V,18 AWG,JST-XH 2-Pin,5A polyfuse + TVS diode SMBJ5.0A
+W-12,ESP32-S3,GPIO4 (TWAI_TX) / GPIO5 (TWAI_RX),TJA1051 CAN Transceiver,TXD / RXD,CAN_Logic_3V3,24 AWG,JST-GH 4-Pin,3.3V logic between MCU and isolated transceiver
+W-13,TJA1051 CAN Transceiver,CANH / CANL,Left & Right Motor Drivers + BMS,CANH / CANL,CAN_Bus_1Mbps,22 AWG Twisted,GX12 / JST-GH,120-ohm termination resistors at both bus ends
+W-14,Jetson Orin Nano,USB3_0 / ttyACM0,ESP32-S3,USB-C / UART1 (GPIO17/18),Telemetry_Cmd_921600bps,24 AWG Shielded,USB-C Locking / JST-GH,Primary compute-to-MCU framed serial link (HMAC signed)
+W-15,Jetson Orin Nano,USB_A_1,RPLIDAR S2,USB-UART Adapter,LiDAR_Scan_1Mbps,24 AWG Shielded,Micro-USB / GH1.25,360-deg 2D scan stream
+W-16,Jetson Orin Nano,USB3_1,Intel RealSense D435i,USB-C,RGBD_Stream,USB 3.2 Cable,USB-C Locking,5 Gbps shielded cable
+W-17,ESP32-S3,GPIO8 (SDA) / GPIO9 (SCL),BNO085 IMU + PN532 NFC,SDA / SCL,I2C_400kHz_3V3,24 AWG,JST-SH Qwiic,4.7k pull-ups to 3.3V
+W-18,ESP32-S3,GPIO12 (DOUT) / GPIO13 (SCK),HX711 Load Cell Amp,DOUT / PD_SCK,SPI_Bitbang_3V3,24 AWG Shielded,GX16 4-Pin,4x 100kg load cells wired in parallel via junction box
+W-19,ESP32-S3,GPIO21 (Gate PWM),IRLZ44N N-MOSFET Driver,Gate (100 Ohm + 10k PD),Lock_Control_3V3,22 AWG,JST-XH 2-Pin,Drives 24V solenoid lock; 1N5408 flyback diode across coil
+W-20,Cargo Door Reed Switch,NO/COM,ESP32-S3,GPIO14 (Pullup) & GND,Door_Tamper_Sense,24 AWG,JST-XH 2-Pin,Detects forced hatch opening when lock state is LOCKED
+W-21,E-Stop Auxiliary Contact,AUX_NC,ESP32-S3,GPIO15 (Opto-Isolated),EStop_State_Sense,22 AWG,Screw Terminal,Hardware feedback confirming E-Stop engaged
+W-22,Jetson Orin Nano,UART2 / USB,SIM7600G-H + NEO-M9N GPS,TX/RX/USB,LTE_GNSS_Data,24 AWG + RF Coax,SMA External Antenna,Roof-mounted dual LTE/GNSS puck antenna
+W-23,ESP32-S3,GPIO38 (Data),WS2812B Status Strip,DIN (330 Ohm series),LED_Status_5V,22 AWG,JST-SM 3-Pin,5V 3A dedicated feed with 1000uF decoupling cap
+W-24,ESP32-S3,GPIO39/40/41/42/45/46/47/48,4x JSN-SR04T Ultrasonic,TRIG/ECHO (Divided),Ultrasonic_Range,24 AWG Shielded,Waterproof 4-Pin,5V Echo stepped down via 1k/2k resistor divider to 3.3V

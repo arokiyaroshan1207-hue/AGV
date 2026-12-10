@@ -1,0 +1,19 @@
+Item_ID,Category,Component_Name,Part_Model,Qty,Key_Specs,Voltage_Rail,Est_Unit_USD,Subtotal_USD,Purpose
+HW-01,Chassis,4040 Extruded Aluminum Frame,6061-T6 40x40mm + 5mm Deck Plate,1,1100 x 750 x 320 mm; 400 kg static load,Mechanical,420,420,Structural frame supporting 200 kg payload + chassis
+HW-02,Drivetrain,800W Geared BLDC Hub/Planetary Motor,48V 800W 15:1 Planetary + 200mm PU Wheel,2,25 Nm cont / 60 Nm peak; 1024 PPR quadrature encoder,48V,265,530,Differential drive propulsion for 265 kg GVW on 6 deg ramp
+HW-03,Drivetrain,Heavy-Duty Swivel Casters,Blickle-style 125mm PU Cast Iron Core,4,200 kg dynamic load rating per caster,Mechanical,28,112,4-corner load distribution & zero-turn stability
+HW-04,Motor Control,Dual/Single 48V BLDC CAN Motor Driver,ODrive Pro / VESC 6 75V 100A CAN,2,60A cont / 100A peak; FOC; CAN-FD 1Mbps,48V,145,290,Closed-loop velocity & torque control with regen braking
+HW-05,Power,48V 60Ah LiFePO4 Battery Pack + Smart BMS,16S LiFePO4 48V 60Ah w/ 100A CAN BMS,1,2880 Wh; 100A cont discharge; UART/CAN telemetry,48V,780,780,~8.5 hr runtime with cell balancing & over-current protection
+HW-06,Power,DC-DC Step-Down Converters,48V->24V 10A / 48V->12V 10A / 12V->5V 5A,3,Isolated industrial buck modules; IP67 aluminum potted,48V/24V/12V/5V,32,96,Clean regulated power rails for compute sensors and actuators
+HW-07,Safety,Hardware E-Stop & Contactor Loop,22mm NC Mushroom E-Stop + 48V 150A Contactor + 100A ANL Fuse,1,Dual-channel NC safety cutoff; hard-cuts 48V motor bus,48V,68,68,SIL-2 style physical emergency cutoff + main fuse protection
+HW-08,Compute,Onboard AI & SLAM Computer,NVIDIA Jetson Orin Nano 8GB Dev Kit (or RPi 5 8GB),1,40 TOPS INT8; NVMe SSD; Ubuntu 22.04 + ROS2/Python,12V (5A),499,499,SLAM navigation obstacle avoidance TLS/HMAC telemetry agent
+HW-09,Embedded MCU,Real-Time Safety & IoT Bridge MCU,ESP32-S3-WROOM-1 Dual-Core 240MHz,1,Hardware CAN TWAI; SPI/I2C; Wi-Fi; Hardware SHA/AES,5V,12,12,Deterministic E-stop watchdog motor CAN bridge NFC & load cells
+HW-10,Embedded Bus,CAN Bus Transceiver Module,TJA1051T/3 Isolated CAN Transceiver + 120 Ohm Term,2,1 Mbps differential CAN; 2.5kV isolation,5V/3.3V,8,16,Noise-immune differential motor & BMS communication
+HW-11,Sensors,360-deg 2D Safety LiDAR,Slamtec RPLIDAR S2 (IP65 30m),1,32k samples/sec; 30m range; outdoor sunlight resistant,5V/24V,310,310,Real-time 2D SLAM mapping & dynamic obstacle detection
+HW-12,Sensors,Forward Stereo Depth Camera,Intel RealSense D435i,1,RGB + Stereo IR Depth + integrated IMU; USB 3.2,5V (USB),329,329,3D overhang/pallet obstacle detection & QR/camera snapshot
+HW-13,Sensors,9-DOF AHRS Inertial Measurement Unit,Bosch BNO085 IMU Breakout,1,On-chip sensor fusion quaternion; I2C/SPI 400Hz,3.3V,22,22,Heading stabilization & slip-compensated odometry fusion
+HW-14,Sensors,Waterproof Ultrasonic Bumper Sensors,JSN-SR04T-V3.0 IP67 Ultrasonic,4,20cm - 4.5m close-range bumper backup,5V,8,32,Redundant blind-spot collision avoidance below LiDAR plane
+HW-15,Sensors,200kg Payload Weighing System,4x 100kg Shear-Beam Load Cells + Combiner + HX711,1,400 kg total capacity; 24-bit ADC; 50g resolution,5V,54,54,Live payload mass verification & shift/tamper detection
+HW-16,Security,NFC/RFID + Solenoid Cargo Lock,PN532 NFC Module + 24V Solenoid Lock + MOSFET + Reed Switch,1,13.56MHz MIFARE/DESFire + 24V 1.5A lock + door state,3.3V/24V,45,45,Authenticated parcel delivery unlock via NFC badge or OTP
+HW-17,Telemetry,4G LTE + Multi-GNSS Module,SIM7600G-H 4G LTE + u-blox NEO-M9N GPS,1,Global LTE Cat-4 + concurrent GPS/GLONASS/Galileo,5V/12V,88,88,Outdoor real-time GPS tracking & cloud IoT fallback link
+HW-18,UI/Status,Status LEDs & OLED Panel,WS2812B Addressable LED Strip + 1.3in OLED + Piezo Buzzer,1,360-deg state beacon (Green/Amber/Red/Cyan) + local status,5V,24,24,Visual & audible safety state for warehouse personnel

@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AGV-200 Secure Autonomous Delivery Command Center</title>
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="pulse-dot" id="conn-dot"></div>
+      <div>
+        <h1>AGV-200 SECURE AUTONOMOUS DELIVERY</h1>
+        <p class="subtitle">200 kg Payload Platform | HMAC-SHA256 &amp; AES-256-GCM IoT Monitoring</p>
+      </div>
+    </div>
+    <div class="top-actions">
+      <span class="badge" id="state-badge">IDLE</span>
+      <span class="badge badge-crypto" id="hmac-badge">HMAC VERIFIED</span>
+      <button class="btn btn-primary" onclick="startMissionSim()">Start Live Mission Sim</button>
+      <button class="btn btn-danger" onclick="sendCmd('estop')">EMERGENCY STOP</button>
+      <button class="btn btn-ghost" onclick="sendCmd('reset_estop')">Reset E-Stop</button>
+    </div>
+  </header>
+
+  <main class="grid-layout">
+    <!-- Left: Interactive 3D Digital Twin + 2D LiDAR Map -->
+    <section class="card span-2">
+      <div class="card-header">
+        <h2>Interactive 3D Digital Twin &amp; Real-Time Pose</h2>
+        <span class="hint">Drag to orbit 3D model | Live LiDAR + Wheel Sync</span>
+      </div>
+      <div class="twin-split">
+        <canvas id="twin3d" width="560" height="360"></canvas>
+        <canvas id="lidar2d" width="380" height="360"></canvas>
+      </div>
+    </section>
+
+    <!-- Right: Key Telemetry Cards -->
+    <section class="card">
+      <div class="card-header"><h2>Live Telemetry &amp; 200 kg Load</h2></div>
+      <div class="kpi-grid">
+        <div class="kpi">
+          <span class="kpi-label">Velocity</span>
+          <span class="kpi-val" id="val-speed">0.00 m/s</span>
+          <span class="kpi-sub" id="val-rpm">L: 0 | R: 0 RPM</span>
+        </div>
+        <div class="kpi">
+          <span class="kpi-label">Payload Mass</span>
+          <span class="kpi-val" id="val-payload">200.0 kg</span>
+          <span class="kpi-sub">HX711 4x100kg Load Cells</span>
+        </div>
+        <div class="kpi">
+          <span class="kpi-label">Battery (48V 60Ah)</span>
+          <span class="kpi-val" id="val-batt">96.0%</span>
+          <span class="kpi-sub" id="val-volt">51.4 V | 1.6 A</span>
+        </div>
+        <div class="kpi">
+          <span class="kpi-label">LiDAR Min Obstacle</span>
+          <span class="kpi-val" id="val-lidar">4.20 m</span>
+          <span class="kpi-sub" id="val-temp">Motor Temp: 34.5 °C</span>
+        </div>
+      </div>
+      <div class="gps-row">
+        <span>GNSS: <strong id="val-gps">12.971600, 77.594600</strong></span>
+        <span>Pose: <strong id="val-pose">(0.00, 0.00) m</strong></span>
+      </div>
+    </section>
+
+    <!-- Bottom Left: Real-Time Telemetry Trend Chart -->
+    <section class="card span-2">
+      <div class="card-header">
+        <h2>Real-Time Velocity, Current &amp; Battery Telemetry Stream</h2>
+      </div>
+      <canvas id="telemetry-chart" width="900" height="220"></canvas>
+    </section>
+
+    <!-- Bottom Right: Secure Parcel Lock & OTP/NFC Authorization -->
+    <section class="card">
+      <div class="card-header"><h2>Cargo Security &amp; Access Control</h2></div>
+      <div class="lock-status" id="lock-box">
+        <span class="lock-pill" id="lock-pill">CARGO BAY LOCKED</span>
+        <span class="lock-detail" id="lock-detail">Solenoid Energized: OFF | Reed: CLOSED</span>
+      </div>
+      <div class="auth-form">
+        <label>Parcel ID</label>
+        <input id="parcel-id" value="PKG-200-A1" />
+        <div class="btn-row">
+          <button class="btn btn-secondary" onclick="issueOtp()">Issue Delivery OTP</button>
+          <button class="btn btn-ghost" onclick="sendCmd('lock')">Lock Bay</button>
+        </div>
+        <div id="otp-banner" class="otp-banner hidden"></div>
+        <label>Enter OTP or NFC UID (e.g. 04A23B91)</label>
+        <div class="btn-row">
+          <input id="unlock-token" placeholder="6-digit OTP or NFC UID" />
+          <button class="btn btn-primary" onclick="unlockBay()">Unlock</button>
+        </div>
+      </div>
+      <div class="audit-log" id="audit-feed"></div>
+    </section>
+  </main>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,14 @@
+======================================================================
+ SECURE AUTONOMOUS DELIVERY ROBOT (AGV-200) - ENGINEERING REPORT
+======================================================================
+ Gross Vehicle Weight (GVW) : 265.0 kg (200 kg payload + 65 kg chassis)
+ Peak Tractive Force (6 deg): 468.87 N
+ Max Wheel Speed            : 143.24 RPM (@ 1.5 m/s)
+ Required Peak Torque/Wheel : 27.58 Nm (Motor Peak: 60 Nm, SF = 2.18x)
+ Required Grade Torque/Wheel: 19.79 Nm (Motor Cont: 25 Nm, SF = 1.26x)
+ Peak Electrical Drive Power: 827.42 W (Dual 800W = 1600W rated)
+ Battery Pack               : 48V 60Ah LiFePO4 (2880.0 Wh)
+ Peak / Cruise Bus Current  : 18.8 A / 3.95 A
+ Estimated Endurance        : 11.03 hours (~38.71 km)
+ E-Stop Braking Distance    : 0.787 m (LiDAR Stop Zone: 1.26 m)
+======================================================================

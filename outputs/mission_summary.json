@@ -1,0 +1,14 @@
+{
+  "robot_id": "AGV-200-01",
+  "total_frames": 73,
+  "initial_payload_kg": 200.0,
+  "final_payload_kg": 0.0,
+  "final_state": "UNLOCKED_DELIVERY",
+  "final_pose": {
+    "x": 9.774,
+    "y": -0.21,
+    "theta": -0.072
+  },
+  "battery_soc_end_pct": 95.95,
+  "all_hmac_verified": true
+}

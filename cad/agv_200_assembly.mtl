@@ -1,0 +1,45 @@
+# AGV-200 CAD Materials
+newmtl dark_slate
+Kd 0.180 0.210 0.260
+Ks 0.25 0.25 0.25
+Ns 64.0
+
+newmtl matte_black
+Kd 0.090 0.100 0.120
+Ks 0.25 0.25 0.25
+Ns 64.0
+
+newmtl brushed_alu
+Kd 0.720 0.750 0.790
+Ks 0.25 0.25 0.25
+Ns 64.0
+
+newmtl cargo_grey
+Kd 0.360 0.400 0.450
+Ks 0.25 0.25 0.25
+Ns 64.0
+
+newmtl pu_tire
+Kd 0.120 0.130 0.150
+Ks 0.25 0.25 0.25
+Ns 64.0
+
+newmtl cyan_led
+Kd 0.100 0.780 0.960
+Ks 0.25 0.25 0.25
+Ns 64.0
+
+newmtl amber_led
+Kd 0.980 0.650 0.100
+Ks 0.25 0.25 0.25
+Ns 64.0
+
+newmtl green_led
+Kd 0.150 0.850 0.450
+Ks 0.25 0.25 0.25
+Ns 64.0
+
+newmtl red_estop
+Kd 0.900 0.120 0.150
+Ks 0.25 0.25 0.25
+Ns 64.0

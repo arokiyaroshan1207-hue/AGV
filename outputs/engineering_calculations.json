@@ -1,0 +1,58 @@
+{
+  "parameters": {
+    "payload_mass_kg": 200.0,
+    "chassis_mass_kg": 65.0,
+    "wheel_radius_m": 0.1,
+    "wheel_base_m": 0.64,
+    "max_speed_mps": 1.5,
+    "target_accel_mps2": 0.5,
+    "max_incline_deg": 6.0,
+    "rolling_coeff": 0.025,
+    "drivetrain_efficiency": 0.85,
+    "num_drive_wheels": 2,
+    "motor_rated_power_w": 800.0,
+    "motor_peak_torque_nm": 60.0,
+    "motor_continuous_torque_nm": 25.0,
+    "battery_voltage_v": 48.0,
+    "battery_capacity_ah": 60.0,
+    "usable_soc_fraction": 0.85,
+    "auxiliary_power_w": 75.0,
+    "duty_cycle_drive_fraction": 0.65,
+    "reaction_time_s": 0.15,
+    "braking_decel_mps2": 2.0
+  },
+  "mass_and_forces": {
+    "gross_vehicle_weight_kg": 265.0,
+    "rolling_resistance_N": 64.64,
+    "grade_force_6deg_N": 271.74,
+    "acceleration_force_N": 132.5,
+    "peak_tractive_force_N": 468.87,
+    "flat_cruise_force_N": 64.99
+  },
+  "drivetrain": {
+    "max_wheel_rpm": 143.24,
+    "max_wheel_rad_s": 15.0,
+    "required_peak_torque_per_wheel_Nm": 27.58,
+    "required_grade_torque_per_wheel_Nm": 19.79,
+    "required_cruise_torque_per_wheel_Nm": 3.82,
+    "peak_torque_safety_factor": 2.18,
+    "continuous_grade_safety_factor": 1.26,
+    "peak_electrical_drive_power_W": 827.42,
+    "cruise_electrical_drive_power_W": 114.69
+  },
+  "power_and_endurance": {
+    "battery_energy_Wh": 2880.0,
+    "usable_energy_Wh": 2448.0,
+    "average_total_load_W": 221.95,
+    "peak_bus_current_A": 18.8,
+    "cruise_bus_current_A": 3.95,
+    "estimated_runtime_hours": 11.03,
+    "estimated_range_km": 38.71
+  },
+  "safety": {
+    "emergency_stopping_distance_m": 0.787,
+    "recommended_lidar_stop_zone_m": 1.26,
+    "load_cell_capacity_total_kg": 400.0,
+    "load_cell_overhead_factor": 2.0
+  }
+}
